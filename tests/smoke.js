@@ -43,6 +43,7 @@ async function fakeFetch(url, opts = {}) {
         { type: 'text', text: NOTES }] });
     }
     if (Array.isArray(body.system)) {
+      globalThis.lastAskSystem = body.system[0].text;
       globalThis.lastAskContext = body.system[1].text;
       if (!body.system[1].cache_control || !body.system[1].text.includes('[9001] bob')) throw new Error('ask transcript not cached');
       return ok({ content: [{ type: 'text', text: '- Critics doubt the numbers [9002]\n- Fans like it [9001]' }], usage: { input_tokens: 50, output_tokens: 40, cache_read_input_tokens: 9000 } });
@@ -224,6 +225,7 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   w.location.hash = '#/item/2'; await wait(500);
   d.querySelector('.ask .sugg .chip').click(); await wait(500);
   check(d.querySelector('.ask .cite')?.textContent === 'carol' && d.querySelector('.ask .qa-foot').textContent.startsWith('Claude'), 'Claude Q&A with cached transcript block');
+  check(globalThis.lastAskSystem.includes('Use general knowledge') && globalThis.lastAskSystem.includes('supplied numeric IDs'), 'Ask allows broader questions and limits citations to supplied comments');
   check(d.querySelector('.ask-note').textContent.includes('less for follow-ups'), 'Claude note mentions cheaper follow-ups');
   // analyze from the story menu (cap is $0.01 here, so this also proves user-started runs bypass it)
   w.location.hash = '#/top'; await wait(300);
@@ -253,6 +255,8 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   [...d.querySelectorAll('.nav button')].find(b => b.textContent.includes('Settings')).click(); await wait(300);
   d.querySelector('#theme-bright').click(); await wait(50);
   check(d.documentElement.dataset.theme === 'bright' && JSON.parse(w.localStorage.getItem('uc.prefs')).theme === 'bright', 'Bright theme applies and persists');
+  d.querySelector('#theme-classic').click(); await wait(50);
+  check(d.documentElement.dataset.theme === 'classic' && JSON.parse(w.localStorage.getItem('uc.prefs')).theme === 'classic', 'Classic theme applies and persists');
   d.querySelector('#theme-system').click(); await wait(50);
   check(!d.documentElement.dataset.theme, 'System clears the explicit theme');
   // ---- sharing the article from the story menu ----
@@ -336,7 +340,7 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   askEl().querySelector('.sugg .chip').click(); await wait(700);
   check(globalThis.articleFetches === f0 + 1 && globalThis.lastArticleBody.tools[0].type === 'web_fetch_20250910' && globalThis.lastArticleBody.messages[0].content.endsWith('https://www.example13.com/post'), 'first question fetches the article with the web fetch tool');
   check(globalThis.lastAskContext.includes('Article notes (condensed from the linked page)') && globalThis.lastAskContext.includes('40% faster'), 'question context includes the article notes');
-  check(artLine().includes('Answers use the article and the comments') && askEl().querySelector('.art-notes pre').textContent.startsWith('Title: Rust compile times'), 'Ask shows the article is in use and its notes');
+  check(artLine().includes('Article notes and comments are available') && askEl().querySelector('.art-notes pre').textContent.startsWith('Title: Rust compile times'), 'Ask shows the article is in use and its notes');
   check(askEl().querySelector('.qa-foot').textContent.includes('with article'), 'answer marked as using the article');
   askEl().querySelector('#askInput').value = 'Was the benchmark fair?';
   askEl().querySelector('.ask-form').dispatchEvent(new w.Event('submit', { cancelable: true })); await wait(500);
@@ -357,7 +361,7 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   // text post: nothing to fetch
   const f1 = globalThis.articleFetches;
   w.location.hash = '#/item/12'; await wait(600);
-  check(artLine() === 'Answers use the post and its comments.' && !artBtn('Read it now'), 'text posts need no article');
+  check(artLine() === 'The post and comments are available.' && !artBtn('Read it now'), 'text posts need no article');
   askEl().querySelector('.sugg .chip').click(); await wait(500);
   check(globalThis.articleFetches === f1, 'asking on a text post fetches nothing');
   // read before analysis
@@ -368,7 +372,7 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   d.querySelector('.panel-hd .icon-btn').click(); await wait(200);
   w.location.hash = '#/item/16'; await wait(900);
   check(globalThis.articleFetches === f1 + 1 && globalThis.lastAnalysisPrompt.includes('example16') && globalThis.lastAnalysisPrompt.includes('Article notes'), 'setting reads the article before the automatic analysis');
-  check(artLine().includes('Answers use the article and the comments'), 'article read for the analysis is shared with Ask');
+  check(artLine().includes('Article notes and comments are available'), 'article read for the analysis is shared with Ask');
   // Gemini uses URL context
   w.location.hash = '#/top'; await wait(200);
   d.querySelector('.hdr .icon-btn').click(); await wait(100);
@@ -379,7 +383,7 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   w.location.hash = '#/item/17'; await wait(700);
   const f2 = globalThis.articleFetches;
   artBtn('Read it now').click(); await wait(500);
-  check(globalThis.articleFetches === f2 + 1 && artLine().includes('Answers use the article'), 'Gemini reads the article with URL context');
+  check(globalThis.articleFetches === f2 + 1 && artLine().includes('Article notes and comments are available'), 'Gemini reads the article with URL context');
   // OpenAI cannot fetch: paste only
   w.location.hash = '#/top'; await wait(200);
   d.querySelector('.hdr .icon-btn').click(); await wait(100);

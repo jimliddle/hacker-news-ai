@@ -289,8 +289,12 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   const openSummary = () => [...d.querySelectorAll('.ai-actions .btn-text')].find(b => b.textContent === 'Share AI summary').click();
   openSummary(); await wait(300);
   const prev = () => d.querySelector('.share-preview').textContent;
-  check(prev().includes('Hacker News mood: Mixed, +12 (lively)') && prev().includes('Discussion: https://news.ycombinator.com/item?id=1'), 'share text has mood and HN link');
-  check(prev().includes('https://www.example1.com/post'), 'share text has article link');
+  const visible = prev().replaceAll('\u200b', '');
+  check(visible.includes('Hacker News mood: Mixed, +12 (lively)') && visible.includes('Discussion: https://news.ycombinator.com/item?id=1'), 'share text has mood and HN link');
+  check(visible.includes('https://www.example1.com/post'), 'share text keeps the visible article URL');
+  check(prev().includes('https\u200b://\u200bwww.\u200bexample1.\u200bcom/post') &&
+    prev().includes('https\u200b://\u200bnews.\u200bycombinator.\u200bcom/item?id=1') &&
+    !prev().includes('https://'), 'AI summary breaks protocol and host detection with zero-width spaces');
   check(!prev().includes('Q: '), 'Q&A left out by default');
   const defaultText = prev();
   d.querySelector('.share-actions .btn').click(); await wait(200);

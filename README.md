@@ -68,7 +68,7 @@ You can type any other model name into Settings. Claude is called straight from 
 
 The top share icon sends the original article URL. For text posts it sends the Hacker News discussion. Share discussion and Share comment use direct Hacker News links, including for saved comments.
 
-Share AI summary opens a plain-text preview with the mood, themes, article link when available and Hacker News discussion link. Questions and answers are excluded unless you select them. Share and Copy use the same text. No app link is added.
+Share AI summary opens a plain-text preview with the mood, themes, article link when available and Hacker News discussion link. Questions and answers are excluded unless you select them. Share and Copy use the same text. In AI summaries, web addresses contain invisible zero-width spaces to discourage apps from sharing just a link. Some apps may still detect links or have trouble opening copied addresses. Use the separate article or discussion share button for a clickable URL. No app link is added.
 
 Older summary links still open in the app. They carry the summary and any included questions and answers in the URL, so anyone with one of those links can read its contents.
 

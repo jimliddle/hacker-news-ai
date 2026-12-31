@@ -12,7 +12,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h/ytGlE3wP34eGvP8xKsRBj/5gZXAhHrTyjJIwrdIMk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; manifest-src 'self' data: blob:; connect-src https://hacker-news.firebaseio.com https://hn.algolia.com https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zAIzSFb9XMfIvZ7i/8UdddnxDMXzFWCfGVjEvldz7vw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; manifest-src 'self' data: blob:; connect-src https://hacker-news.firebaseio.com https://hn.algolia.com https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#123840">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1644,7 +1644,10 @@ function summaryText(story, rec, qa) {
   }
   L.push('', `Discussion: ${hnUrl(story.id)}`);
   L.push(`Summary by ${PROVIDERS[rec.provider]?.name || 'an AI model'}${rec.model ? ` (${rec.model})` : ''} from ${rec.analysed} of ${plural(rec.total, 'comment')}, ${fmtDate(rec.at)}.`);
-  return L.join('\n');
+  // Break URL detection in share targets that otherwise discard the surrounding text.
+  // Only format the outgoing summary, including any links in opted-in Q&A.
+  return L.join('\n').replace(/\b(https?)(:\/\/)([^\s/?#]+)/gi,
+    (_, scheme, separator, host) => scheme + '\u200b' + separator + '\u200b' + host.replaceAll('.', '.\u200b'));
 }
 async function openShareSummary(story) {
   const sh = state.shared.get(story.id);

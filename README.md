@@ -18,7 +18,7 @@ When you open a discussion, the first thing you see is a read of the comments as
 
 Under that summary you can ask questions, such as "what are the main objections?" or "does the data back up the article?". You can also follow a tangent, such as "Where else could this be useful?" Ask can use general knowledge and is instructed to distinguish it from article claims and cited comments. This does not add a web search or change the thread summary. The first time you ask about a story, the AI provider reads the article and condenses it into notes, which are kept for that story. A strip above the questions always says what the answers can see, and you can open it to read the notes. If the provider can't read the page, because of a paywall or a login for example, you can paste the article's text in instead.
 
-You can share a thread's summary with anyone. They get a readable message with the mood, the main themes and the article and discussion links, plus a link that opens the thread in the app with your summary already showing. They don't need an API key to see it, and you choose whether your questions and answers go with it.
+You can share a thread's summary with anyone. They get a readable message with the mood, the main themes and the article and discussion links. They don't need an API key to see it, and you choose whether your questions and answers go with it.
 
 Stories you've already analysed show their mood on the front page, so you can filter the list down to positive threads or hide the heated ones. If you switch on pre-reading, a cheaper model reads the top 5 to 30 stories in the background whenever a feed loads. You can also analyse any single story from its menu without opening it.
 
@@ -64,13 +64,13 @@ Prices for each model can be edited in Settings. The built-in ones may be out of
 
 You can type any other model name into Settings. Claude is called straight from the browser using Anthropic's `anthropic-dangerous-direct-browser-access` header, which is what lets the app work without a server in the middle.
 
-## Sharing links
+## Sharing
 
-A thread link looks like `https://your-host/#/item/45123456`. A link to a single comment adds the comment's ID: `#/item/45123456/45123999`. Opening a comment link loads the thread, expands anything collapsed above that comment and highlights it. Links to news.ycombinator.com inside comments also open in the app.
+The top share icon sends the original article URL. For text posts it sends the Hacker News discussion. Share discussion and Share comment use direct Hacker News links, including for saved comments.
 
-Summary links work differently. Share summary (under the mood card, or in a thread's menu) builds a plain-text message you can paste anywhere, ending with a link like `#/item/45123456/s/1fVTLbt...`. Everything after `/s/` is the summary itself, compressed, and any questions and answers you chose to include. A summary with one question comes to around a thousand characters. Browsers never send the part of a URL after the `#` to the server, so the summary goes from your device to theirs without passing through the host.
+Share AI summary opens a plain-text preview with the mood, themes, article link when available and Hacker News discussion link. Questions and answers are excluded unless you select them. Share and Copy use the same text. No app link is added.
 
-When someone opens a summary link, the thread loads from Hacker News as normal and the shared summary sits where their own would go, labelled with the model that made it and when. It isn't saved on their device and doesn't trigger an analysis of their own. If they have a key, they can analyse the thread themselves with one tap. Anyone can edit a link, so the app treats shared summaries as untrusted. It checks they belong to the thread they link to, caps their size and shows them as plain text.
+Older summary links still open in the app. They carry the summary and any included questions and answers in the URL, so anyone with one of those links can read its contents.
 
 ## Working on it
 

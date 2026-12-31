@@ -273,23 +273,41 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   d.querySelector('.row[data-id="3"] .r-more').click(); await wait(50);
   [...d.querySelectorAll('.sheet-item')].find(b => b.textContent === 'Share article').click(); await wait(50);
   check(sharedArgs?.url === 'https://www.example3.com/post' && sharedArgs?.title === 'Story 3 about Rust', 'Share article uses the share sheet with the article URL');
-  delete w.navigator.share;
+  d.querySelector('.row[data-id="3"] .r-more').click(); await wait(50);
+  [...d.querySelectorAll('.sheet-item')].find(b => b.textContent === 'Share discussion').click(); await wait(50);
+  check(sharedArgs.url === 'https://news.ycombinator.com/item?id=3', 'feed shares the HN discussion');
   // ---- sharing summaries ----
   const callsNow = () => calls.filter(u => /anthropic|generativelanguage|openai/.test(u)).length;
   w.location.hash = '#/item/1'; await wait(500);
-  [...d.querySelectorAll('.ai-actions .btn-text')].find(b => b.textContent === 'Share').click(); await wait(300);
+  d.querySelector('.hdr [aria-label="Share article"]').click();
+  check(sharedArgs.url === 'https://www.example1.com/post', 'header shares original article');
+  d.querySelector('.s-actions button:last-child').click();
+  check(sharedArgs.url === 'https://news.ycombinator.com/item?id=1', 'story discussion button shares HN');
+  d.querySelector('#c-9001 .cm-more').click(); await wait(50);
+  [...d.querySelectorAll('.sheet-item')].find(b => b.textContent === 'Share comment').click(); await wait(100);
+  check(sharedArgs.url === 'https://news.ycombinator.com/item?id=9001', 'comment shares direct HN permalink');
+  const openSummary = () => [...d.querySelectorAll('.ai-actions .btn-text')].find(b => b.textContent === 'Share AI summary').click();
+  openSummary(); await wait(300);
   const prev = () => d.querySelector('.share-preview').textContent;
   check(prev().includes('Hacker News mood: Mixed, +12 (lively)') && prev().includes('Discussion: https://news.ycombinator.com/item?id=1'), 'share text has mood and HN link');
   check(prev().includes('https://www.example1.com/post'), 'share text has article link');
   check(!prev().includes('Q: '), 'Q&A left out by default');
+  const defaultText = prev();
+  d.querySelector('.share-actions .btn').click(); await wait(200);
+  check(sharedArgs.text === defaultText && !sharedArgs.url && !defaultText.includes(w.location.origin), 'native summary shares exact preview without app URL');
+  delete w.navigator.share;
+  openSummary(); await wait(200);
   d.querySelector('#shareQA').click(); await wait(300);
   check(prev().includes('Q: What are the main objections?') && prev().includes('(carol)') && !/\[\d+\]/.test(prev()), 'Q&A included with citations as author names');
-  check(/Open it in Undercurrent: https:\/\/example\.test\/#\/item\/1\/s\/1[\w-]{7}…$/.test(prev()), 'preview shortens the long app link');
-  [...d.querySelectorAll('.share-actions .btn')].find(b => b.textContent.includes('Copy')).click(); await wait(250);
-  const shared1 = globalThis.copied;
-  const linkHash = shared1.match(/#\/item\/1\/s\/[\w-]+/)[0];
-  check(shared1.includes('Q: ') && linkHash.length > 100, 'copied text carries full link, length ' + linkHash.length);
-  // open the shared link while also having our own analysis
+  const withQA = prev();
+  d.querySelector('.share-actions .btn').click(); await wait(250);
+  check(globalThis.copied === withQA && !withQA.includes(w.location.origin), 'copy matches preview with opted-in Q&A and no app link');
+  // Existing links must still open even though the app no longer generates them.
+  const zlib = require('zlib');
+  const enc = o => '1' + zlib.deflateRawSync(Buffer.from(JSON.stringify(o))).toString('base64url');
+  const payload = { v: 1, id: 1, p: 'claude', m: 'claude-sonnet-5-5', at: Date.now(), n: 2, N: 2,
+    r: JSON.parse(llmJson), qa: [{ q: 'Why?', a: 'See [9002]' }, { q: 'Who?', a: 'Bob [9001]' }] };
+  const linkHash = '#/item/1/s/' + enc(payload);
   const c1 = callsNow();
   w.location.hash = '#/top'; await wait(200);
   w.location.hash = linkHash; await wait(600);
@@ -302,9 +320,6 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   check(!ai().querySelector('.shared-note') && [...ai().querySelectorAll('.ai-actions .btn-text')].some(b => b.textContent === 'Shared summary'), 'switches to own analysis with a way back');
   check(callsNow() === c1, 'opening a shared link makes no API call');
   // recipient with no analysis of their own: re-target the payload at story 8 (node zlib == deflate-raw)
-  const zlib = require('zlib');
-  const payload = JSON.parse(zlib.inflateRawSync(Buffer.from(linkHash.split('/s/')[1].slice(1), 'base64url')).toString());
-  const enc = o => '1' + zlib.deflateRawSync(Buffer.from(JSON.stringify(o))).toString('base64url');
   w.location.hash = '#/item/8/s/' + enc({ ...payload, id: 8 }); await wait(700);
   check(ai().querySelector('.shared-note') && [...ai().querySelectorAll('.ai-actions .btn-text')].some(b => b.textContent === 'Analyze it yourself'), 'no own analysis: offers Analyze it yourself');
   check(callsNow() === c1, 'autorun is held back while a shared summary shows');
@@ -328,7 +343,7 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   // header menu entry
   w.location.hash = '#/item/1'; await wait(400);
   d.querySelector('.hdr .icon-btn[aria-label=More]').click(); await wait(50);
-  check([...d.querySelectorAll('.sheet-item')].some(b => b.textContent === 'Share summary'), 'thread menu offers Share summary');
+  check([...d.querySelectorAll('.sheet-item')].some(b => b.textContent === 'Share AI summary'), 'thread menu offers Share summary');
   // ---- reading the linked article ----
   const askEl = () => d.querySelector('.ask');
   const artLine = () => askEl().querySelector('.art-line').textContent;
@@ -361,6 +376,8 @@ const check = (c, msg) => { if (!c) { errors.push('FAIL: ' + msg); } else consol
   // text post: nothing to fetch
   const f1 = globalThis.articleFetches;
   w.location.hash = '#/item/12'; await wait(600);
+  d.querySelector('.hdr [aria-label="Share discussion"]').click(); await wait(50);
+  check(globalThis.copied === 'https://news.ycombinator.com/item?id=12', 'text post header copies HN discussion without native share');
   check(artLine() === 'The post and comments are available.' && !artBtn('Read it now'), 'text posts need no article');
   askEl().querySelector('.sugg .chip').click(); await wait(500);
   check(globalThis.articleFetches === f1, 'asking on a text post fetches nothing');

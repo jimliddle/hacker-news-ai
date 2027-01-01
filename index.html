@@ -95,8 +95,8 @@ button,input,select{font:inherit;color:inherit}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Header */
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:30}
-.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bar);color:var(--bar-ink);box-shadow:0 1px 0 var(--line)}
+/* Reserve the system inset in the header's layout so it cannot cover the first row. */
+.hdr{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:20;background:var(--bar);color:var(--bar-ink);box-shadow:0 1px 0 var(--line)}
 .hdr-in{max-width:52rem;margin:0 auto;display:flex;align-items:center;gap:2px;min-height:62px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
 .icon-btn{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;background:transparent;border-radius:50%;cursor:pointer;color:inherit;padding:0}
 .icon-btn:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
